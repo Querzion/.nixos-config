@@ -14,7 +14,7 @@
       # --------------------------
       export NIXOS_DOTFILES="~/.nixos-config"
       export NIXOS_HOST="querzion"
-      export PATH="$PATH:$HOME/.dotnet/tools"
+      export PATH="$HOME/.local/bin:$PATH:$HOME/.dotnet/tools"
 
       # --------------------------
       # NixOS Flake management
