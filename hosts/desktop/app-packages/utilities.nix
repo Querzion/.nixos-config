@@ -33,6 +33,7 @@ in
     # AppImage support
     appimage-run
     # System
+    filelight
     gparted
     udisks2
     polkit

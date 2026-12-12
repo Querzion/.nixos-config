@@ -20,6 +20,7 @@
     qbittorrent
 
     # System
+    filelight
     gparted
     udisks2
     polkit
