@@ -6,9 +6,12 @@ let
 in
 {
   environment.systemPackages = with pkgs; [
-    rider
-    rust-rover
-    webstorm
+
+    # USE THE SCRIPT FOR THESE THREE!
+    #rider
+    #rust-rover
+    #webstorm
+
     vscode
 
     dotnetSdks

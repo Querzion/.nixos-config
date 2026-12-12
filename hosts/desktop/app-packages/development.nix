@@ -11,12 +11,12 @@ in
   ####################
   environment.systemPackages = with pkgs; [
     # Editors & IDEs
-    #jetbrains.rider
-    rider
-    #jetbrains.rust-rover
-    rust-rover
-    #jetbrains.webstorm
-    webstorm
+
+    # USE THE SCRIPT FOR THESE THREE!
+    #rider
+    #rust-rover
+    #webstorm
+
     vscode
     # .NET
     dotnetSdks
