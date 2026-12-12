@@ -34,6 +34,7 @@ in
     wasm-bindgen-cli
     wasm-pack
     binaryen
+    dart-sass
     cargo-leptos
     dioxus-cli
     # Rust backend (databases, migrations)
