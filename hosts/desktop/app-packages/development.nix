@@ -44,6 +44,7 @@ in
     # Rust desktop apps (Tauri)
     cargo-tauri
     # Rust workflow
+    cargo-generate
     cargo-watch
     cargo-nextest
     cargo-edit
