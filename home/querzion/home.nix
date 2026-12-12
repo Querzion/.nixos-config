@@ -3,6 +3,7 @@
 {
   imports = [
     ./bashrc.nix
+    ./cargo.nix
     ./git.nix
   ];
 
