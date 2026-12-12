@@ -24,6 +24,7 @@
       alias nos-laptop-gnome='cd ~/.nixos-config && sudo nixos-rebuild switch --flake .#thinkpad-gnome'
       alias nos-laptop-cosmic='cd ~/.nixos-config && sudo nixos-rebuild switch --flake .#thinkpad-cosmic'
       alias nos-laptop-xfce='cd ~/.nixos-config && sudo nixos-rebuild switch --flake .#thinkpad-xfce'
+      alias nos-desktop-hyprland='cd ~/.nixos-config && sudo nixos-rebuild switch --flake .#desktop-hyprland'
 
       alias nos-desktop-niri='cd ~/.nixos-config && sudo nixos-rebuild switch --flake .#desktop-niri'
       alias nos-desktop-plasma='cd ~/.nixos-config && sudo nixos-rebuild switch --flake .#desktop-plasma'
