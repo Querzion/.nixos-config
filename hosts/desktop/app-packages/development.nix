@@ -29,6 +29,27 @@ in
     cmake
     clang
     llvmPackages.libclang
+    # Rust web (WASM frontends: Leptos / Yew / Dioxus)
+    trunk
+    wasm-bindgen-cli
+    wasm-pack
+    binaryen
+    cargo-leptos
+    dioxus-cli
+    # Rust backend (databases, migrations)
+    sqlx-cli
+    diesel-cli
+    sqlite
+    postgresql
+    # Rust desktop apps (Tauri)
+    cargo-tauri
+    # Rust workflow
+    cargo-watch
+    cargo-nextest
+    cargo-edit
+    cargo-audit
+    bacon
+    mold
     # Node
     nodejs
     npm-check
@@ -79,10 +100,11 @@ in
     deps = [ "users" ];
   };
 
-  # Same idea for Rust: rustup alone ships no toolchain. Install stable plus
-  # rust-analyzer for querzion once, only if no toolchain is active yet, so
-  # later rebuilds don't hit the network or silently bump the toolchain.
-  # Update manually with `rustup update`.
+  # Same idea for Rust: rustup alone ships no toolchain. On first run this
+  # installs stable; every run it makes sure the components and targets we
+  # rely on are present. All checks are offline, so rebuilds don't hit the
+  # network once everything is in place, and the toolchain is never bumped
+  # silently. Update manually with `rustup update`.
   system.activationScripts.rust-toolchain = {
     text = ''
       echo "Ensuring a Rust toolchain is installed for querzion..."
@@ -90,11 +112,24 @@ in
         export PATH="${pkgs.rustup}/bin:$PATH"
         if ! rustup show active-toolchain >/dev/null 2>&1; then
           rustup default stable || true
-          rustup component add rust-analyzer || true
         fi
+        for c in rust-src rust-analyzer clippy rustfmt; do
+          rustup component list --installed 2>/dev/null | grep -q "^$c" \
+            || rustup component add "$c" || true
+        done
+        # WASM target for Rust web frontends
+        rustup target list --installed 2>/dev/null | grep -q "^wasm32-unknown-unknown$" \
+          || rustup target add wasm32-unknown-unknown || true
       ' || true
     '';
     deps = [ "users" ];
+  };
+
+  # Auto-load per-project dev shells (flake.nix / .envrc with `use flake`).
+  # This is where native libs for GUI apps (Tauri, egui, Bevy) should live.
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
   };
 
   ####################
