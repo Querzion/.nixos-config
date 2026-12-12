@@ -146,11 +146,29 @@ for entry in "${IDES[@]}"; do
   log "$name $version installed  (run: $key)"
 done
 
+# ---- refresh desktop menu caches ---------------------------------------------
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APP_DIR" || true
+for k in kbuildsycoca6 kbuildsycoca5; do
+  if command -v "$k" >/dev/null 2>&1; then "$k" --noincremental >/dev/null 2>&1 || true; break; fi
+done
 
-case ":$PATH:" in
-  *":$BIN_DIR:"*) ;;
-  *) err "$BIN_DIR is not in your PATH — add it to your shell/home-manager config to use the console commands." ;;
-esac
+# ---- make ~/.local/bin permanent in PATH (idempotent) -------------------------
+MARK="# added by install-jetbrains-ides.sh"
+add_path_line() {   # $1 = rc file, $2 = line to add
+  local rc="$1" line="$2"
+  [[ -e "$rc" ]] || return 0
+  if [[ -L "$rc" ]]; then
+    err "$rc is a symlink (home-manager?) — add this to your config instead: $line"
+    return 0
+  fi
+  grep -qF "$MARK" "$rc" 2>/dev/null && return 0
+  printf '\n%s\n%s\n' "$MARK" "$line" >> "$rc"
+  log "Added $BIN_DIR to PATH in $rc"
+}
 
-log "Done."
+[[ -e "$HOME/.bashrc" ]] || touch "$HOME/.bashrc"
+add_path_line "$HOME/.bashrc" "export PATH=\"$BIN_DIR:\$PATH\""
+add_path_line "$HOME/.zshrc" "export PATH=\"$BIN_DIR:\$PATH\""
+add_path_line "$HOME/.config/fish/config.fish" "fish_add_path $BIN_DIR"
+
+log "Done. Open a new terminal (or run: source ~/.bashrc) and the commands rider / rustrover / webstorm will work."
