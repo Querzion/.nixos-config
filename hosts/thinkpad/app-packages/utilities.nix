@@ -20,7 +20,7 @@
     qbittorrent
 
     # System
-    filelight
+    kdePackages.filelight
     gparted
     udisks2
     polkit

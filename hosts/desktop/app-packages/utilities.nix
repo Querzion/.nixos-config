@@ -33,7 +33,7 @@ in
     # AppImage support
     appimage-run
     # System
-    filelight
+    kdePackages.filelight
     gparted
     udisks2
     polkit
