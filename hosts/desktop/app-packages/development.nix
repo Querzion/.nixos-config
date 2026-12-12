@@ -12,7 +12,7 @@ in
   environment.systemPackages = with pkgs; [
     # Editors & IDEs
     #jetbrains.rider
-    #rider
+    rider
     #jetbrains.rust-rover
     rust-rover
     #jetbrains.webstorm
