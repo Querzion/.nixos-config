@@ -1,9 +1,9 @@
 { config, pkgs, ... }:
 let
-  # Combine the two SDKs into a single derivation that contains both.
+  # Combine the SDKs (8, 9, 10, 11) into a single derivation that contains all of them.
   # `combinePackages` already puts every `bin/` directory on $PATH.
   dotnetSdks = with pkgs.dotnetCorePackages;
-    combinePackages [ sdk_8_0 sdk_9_0 sdk_10_0 ];
+    combinePackages [ sdk_8_0 sdk_9_0 sdk_10_0 sdk_11_0 ];
 in
 {
   ####################
@@ -22,6 +22,13 @@ in
     dotnetSdks
     # Rust
     rustup
+    # Native build deps commonly needed by crates (openssl-sys, bindgen, cc-rs/cmake)
+    pkg-config
+    openssl
+    openssl.dev
+    cmake
+    clang
+    llvmPackages.libclang
     # Node
     nodejs
     npm-check
@@ -42,6 +49,11 @@ in
     docker
     docker-compose
   ];
+
+  # Lets prebuilt, non-Nix binaries run (JetBrains IDEs installed by
+  # scripts/install-jetbrains-ides.sh, downloaded tools, etc.).
+  programs.nix-ld.enable = true;
+
   # Install .NET templates for the real user, at *activation* time — not as a
   # build-time derivation like before. `dotnet new install` needs to reach
   # NuGet, and Nix build sandboxes have no network access, so that could
@@ -66,19 +78,49 @@ in
     '';
     deps = [ "users" ];
   };
+
+  # Same idea for Rust: rustup alone ships no toolchain. Install stable plus
+  # rust-analyzer for querzion once, only if no toolchain is active yet, so
+  # later rebuilds don't hit the network or silently bump the toolchain.
+  # Update manually with `rustup update`.
+  system.activationScripts.rust-toolchain = {
+    text = ''
+      echo "Ensuring a Rust toolchain is installed for querzion..."
+      ${pkgs.util-linux}/bin/runuser -l querzion -c '
+        export PATH="${pkgs.rustup}/bin:$PATH"
+        if ! rustup show active-toolchain >/dev/null 2>&1; then
+          rustup default stable || true
+          rustup component add rust-analyzer || true
+        fi
+      ' || true
+    '';
+    deps = [ "users" ];
+  };
+
   ####################
   # Environment Vars #
   ####################
   environment.sessionVariables = {
     # Point at the *combined* SDK derivation, not a single version — this is
-    # what makes `dotnet --list-sdks` show 8/9/10 together.
+    # what makes `dotnet --list-sdks` show 8/9/10/11 together.
     DOTNET_ROOT = "${dotnetSdks}";
     # NOTE: deliberately NOT setting sessionVariables.PATH here. Those
     # entries get prepended ahead of everything else, including dotnetSdks
     # itself (already on PATH via environment.systemPackages) — so it was
     # shadowing the combined multi-SDK dotnet with a single, standalone
     # SDK's own binary every time.
+
+    # Rust native-dependency discovery
+    LIBCLANG_PATH = "${pkgs.llvmPackages.libclang.lib}/lib";
+    PKG_CONFIG_PATH = "${pkgs.openssl.dev}/lib/pkgconfig";
   };
+
+  # Put `cargo install`ed binaries on PATH. Done via extraInit (appends to the
+  # login environment) instead of sessionVariables.PATH, for the reason above.
+  environment.extraInit = ''
+    export PATH="$HOME/.cargo/bin:$PATH"
+  '';
+
   # Docker daemon
   virtualisation.docker.enable = true;
 }
