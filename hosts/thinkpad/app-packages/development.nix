@@ -6,9 +6,9 @@ let
 in
 {
   environment.systemPackages = with pkgs; [
-    jetbrains.rider
-    jetbrains.rust-rover
-    jetbrains.webstorm
+    rider
+    rust-rover
+    webstorm
     vscode
 
     dotnetSdks
