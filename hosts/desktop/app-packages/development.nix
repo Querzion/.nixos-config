@@ -17,6 +17,8 @@ in
     #rust-rover
     #webstorm
 
+    android-studio
+
     vscode
     # .NET
     dotnetSdks
