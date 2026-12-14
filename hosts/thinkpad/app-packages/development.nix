@@ -19,6 +19,7 @@ in
 
     android-studio
     android-tools
+    jdk
 
     vscode
     # .NET
