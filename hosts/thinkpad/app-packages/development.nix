@@ -18,6 +18,7 @@ in
     #webstorm
 
     android-studio
+    android-tools
 
     vscode
     # .NET
